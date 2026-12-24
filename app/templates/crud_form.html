@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}{{ res.title }}{% endblock %}
+{% block content %}<h1>{{ 'Edit' if row else 'New' }} - {{ res.title }}</h1>
+{% for e in errors %}<div class="flash err" role="alert">{{ e }}</div>{% endfor %}
+<form class="card" method="post">{{ csrf() }}<div class="form-grid">
+{% for f in res.fields %}{% if not (row and f.readonly_on_edit) %}<div><label for="f_{{ f.name }}">{{ f.label }}{% if f.required and f.kind != 'bool' %} *{% endif %}</label>
+{% set v = values.get(f.name, '') %}
+{% if f.kind == 'bool' %}<input type="checkbox" id="f_{{ f.name }}" name="{{ f.name }}" value="1" {{ 'checked' if v and v not in ('0','False') }}>
+{% elif f.kind in ('choice','fk') %}<select id="f_{{ f.name }}" name="{{ f.name }}" {{ 'required' if f.required }}><option value="">- choose -</option>
+ {% for ov, ol in f.options() %}<option value="{{ ov }}" {{ 'selected' if v|string == ov|string }}>{{ ol }}</option>{% endfor %}</select>
+{% elif f.kind == 'textarea' %}<textarea id="f_{{ f.name }}" name="{{ f.name }}" rows="3" maxlength="{{ f.maxlen }}">{{ v or '' }}</textarea>
+{% elif f.kind == 'date' %}<input type="date" id="f_{{ f.name }}" name="{{ f.name }}" value="{{ v or '' }}" {{ 'required' if f.required }}>
+{% elif f.kind in ('decimal','int') %}<input type="number" id="f_{{ f.name }}" name="{{ f.name }}" value="{{ v if v is not none else '' }}" step="{{ 'any' if f.kind=='decimal' else '1' }}" {% if f.minv is not none %}min="{{ f.minv }}"{% endif %} {% if f.maxv is not none %}max="{{ f.maxv }}"{% endif %} {{ 'required' if f.required }}>
+{% else %}<input id="f_{{ f.name }}" name="{{ f.name }}" value="{{ v or '' }}" maxlength="{{ f.maxlen }}" {{ 'required' if f.required }}>{% endif %}
+{% if f.help %}<div class="help">{{ f.help }}</div>{% endif %}</div>{% endif %}{% endfor %}</div>
+<p><button class="btn" type="submit">{{ t('Save') }}</button> <a class="btn alt" href="{{ url_for('r_'+res.name+'.index') }}">{{ t('Cancel') }}</a></p></form>{% endblock %}

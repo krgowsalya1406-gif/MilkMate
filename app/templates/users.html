@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block content %}<h1>Users &amp; roles</h1>
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="action" value="create"><h2>Add a person</h2><div class="form-grid">
+<div><label>Role</label><select name="role" required><option value="employee">Employee</option><option value="farmer">Farmer</option><option value="centre">Milk collection centre</option><option value="supplier">Supplier</option><option value="customer">Customer</option><option value="vet">Veterinary professional</option></select></div>
+<div><label>Name</label><input name="name" required maxlength="120"></div><div><label>Email (login)</label><input name="email" type="email" required></div>
+<div><label>{{ t('Phone') }}</label><input name="phone" maxlength="20"></div><div><label>Temporary password</label><input name="password" required minlength="8" autocomplete="new-password"></div>
+<div><label>Link to existing record id (optional)</label><input name="link_id" inputmode="numeric" placeholder="e.g. farmer id"><div class="help">Leave empty to create a new farmer/customer/employee/supplier record.</div></div></div>
+<p><button class="btn" type="submit">Create account</button></p></form>
+<div class="card tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role.replace('_',' ').title() }}</td><td>{{ 'Active' if u.active else 'Disabled' }}</td><td>
+{% if u.role != 'owner' %}<form method="post" style="display:inline">{{ csrf() }}<input type="hidden" name="uid" value="{{ u.id }}">
+<button class="btn small alt" name="action" value="reset" data-confirm="Reset password for {{ u.name }}?">Reset password</button>
+<button class="btn small {{ 'alt' if u.active else 'danger' }}" name="action" value="{{ 'disable' if u.active else 'enable' }}">{{ 'Disable' if u.active else 'Enable' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>{% endblock %}

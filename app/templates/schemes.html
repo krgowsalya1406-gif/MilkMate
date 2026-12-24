@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block content %}<h1>Government schemes</h1>
+<div class="notice">Only schemes whose official page has been checked are listed, each with its source and the date it was verified. Eligibility, documents and amounts change: <b>always confirm on the official page</b>. Applications are made on the official site, not here.</div>
+{% for s in rows %}{% set a = apps.get(s.id) %}<div class="card"><h2>{{ s.name }}</h2><p>{{ s.summary }}</p>{% if s.eligibility %}<p><b>Eligibility:</b> {{ s.eligibility }}</p>{% else %}<p class="muted">Eligibility and required documents: see the official guidelines.</p>{% endif %}
+<p><a href="{{ s.official_url }}" target="_blank" rel="noopener">Official page</a> &middot; verified {{ s.last_verified }}</p>
+<form method="post" class="inline">{{ csrf() }}<input type="hidden" name="scheme_id" value="{{ s.id }}"><div><label>My progress</label><select name="status">{% for st in ['planning','applied','approved','rejected'] %}<option value="{{ st }}" {{ 'selected' if a and a.status==st }}>{{ st.title() }}</option>{% endfor %}</select></div>
+<div><label>Reference no.</label><input name="reference_no" value="{{ a.reference_no if a and a.reference_no else '' }}" maxlength="80"></div><div><label>Note</label><input name="note" value="{{ a.note if a and a.note else '' }}" maxlength="255"></div><button class="btn small">{{ t('Save') }}</button></form></div>
+{% else %}<div class="card">{{ empty('No verified schemes are loaded yet.') }}</div>{% endfor %}{% endblock %}

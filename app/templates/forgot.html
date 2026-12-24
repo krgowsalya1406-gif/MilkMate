@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block content %}<div class="center-box"><h1>Reset password</h1>
+{% if not configured %}<div class="notice">Email sending is not set up on this server (SMTP_* variables). Ask your dairy owner to reset your password from Users &amp; roles.</div>{% endif %}
+<form class="card" method="post">{{ csrf() }}<label>{{ t('Email') }}</label><input name="email" type="email" required>
+<p><button class="btn" type="submit">Send reset link</button> <a href="{{ url_for('auth.login') }}">Back</a></p></form></div>{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block content %}<h1>{{ t('AI assistant') }}</h1>
+<div class="notice">This assistant gives general information in English or Tamil. It is <b>not a veterinarian</b> and cannot diagnose animals - call a qualified vet for sick animals.
+{% if not configured %}<br>The AI service is not configured on this server (AI_API_KEY / AI_API_URL / AI_MODEL), so only short built-in answers are available.{% endif %}</div>
+<form class="card" method="post">{{ csrf() }}<label>Your question</label><textarea name="question" rows="3" maxlength="800" required>{{ q or '' }}</textarea><p><button class="btn">Ask</button></p></form>
+{% if a %}<div class="card"><h2>Answer {% if mode=='fallback' %}<span class="badge warn">built-in answer</span>{% endif %}</h2><p style="white-space:pre-wrap">{{ a }}</p></div>{% endif %}{% endblock %}

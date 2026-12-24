@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block content %}<h1>Reports</h1><form class="card inline" method="get"><div><label>Month</label><input type="month" name="month" value="{{ month }}"></div><button class="btn alt">Apply</button></form>
+<div class="card tablewrap"><table><tbody>{% for k in kinds %}<tr><td>{{ k.replace('_',' ').title() }}</td><td><a class="btn small alt" href="{{ url_for('reports.download', kind=k, fmt='xlsx', month=request.args.get('month', month)) }}">Excel</a> <a class="btn small alt" href="{{ url_for('reports.download', kind=k, fmt='pdf', month=request.args.get('month', month)) }}">PDF</a></td></tr>{% endfor %}</tbody></table></div>
+<p class="help">PDFs are in English. Each download is logged.</p>{% endblock %}

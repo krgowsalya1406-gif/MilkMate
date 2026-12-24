@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block content %}<h1>{{ t('Notifications') }}</h1>
+<form method="post">{{ csrf() }}<button class="btn alt small" type="submit">Mark all as read</button></form>
+<div class="card">{% if rows %}<table><tbody>{% for n in rows %}<tr><td>{% if not n.read %}<span class="badge warn">new</span>{% endif %}</td><td>{{ n.message }}</td><td class="muted">{{ n.created_at.strftime('%d %b %H:%M') }}</td></tr>{% endfor %}</tbody></table>{% else %}{{ empty('No notifications.') }}{% endif %}</div>
+<p class="help">In-app only. Email/WhatsApp delivery is not enabled in this build.</p>{% endblock %}

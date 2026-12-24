@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block content %}<h1>Deliveries</h1>
+<form class="card inline" method="get"><div><label>Date</label><input type="date" name="day" value="{{ day }}" max="{{ today }}"></div>
+<div><label>Shift</label><select name="shift"><option value="morning" {{ 'selected' if shift=='morning' }}>{{ t('Morning') }}</option><option value="evening" {{ 'selected' if shift=='evening' }}>{{ t('Evening') }}</option></select></div><button class="btn alt">Show</button></form>
+<form class="card tablewrap" method="post">{{ csrf() }}{% if lines %}<table class="stack"><thead><tr><th>Customer</th><th>Milk</th><th>Litres</th><th>Missed</th><th></th></tr></thead><tbody>
+{% for l in lines %}{% set k = 's' ~ l.sub.id %}<tr><td data-label="Customer">{{ l.cust.name }}</td><td data-label="Milk">{{ l.sub.milk_type.title() }}</td>
+<td data-label="Litres"><input name="{{ k }}_qty" type="number" step="0.1" min="0" max="100" value="{{ l.qty }}" style="max-width:110px"></td>
+<td data-label="Missed"><input type="checkbox" name="{{ k }}_missed" {{ 'checked' if l.missed }}></td><td>{% if l.paused %}<span class="badge warn">on vacation pause</span>{% elif l.saved %}<span class="badge">saved</span>{% endif %}</td></tr>{% endfor %}</tbody></table>
+<p class="help">Quantities start from each subscription. The price shown on a bill is the rate stored when the delivery was first saved.</p><p><button class="btn" type="submit">{{ t('Save') }}</button></p>
+{% else %}{{ empty('No active subscriptions for this shift. Add customers and subscriptions first.') }}{% endif %}</form>{% endblock %}

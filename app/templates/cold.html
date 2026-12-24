@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block content %}<h1>Cold storage</h1>
+<div class="notice">Readings are entered by hand. No live sensor feed exists in this version; sensor integration is a future extension.</div>
+{% for x in tanks %}<div class="card"><h2>{{ x.t.name }} <span class="muted">({{ x.held }} / {{ x.t.capacity_l }} L)</span></h2>
+{% for w in x.warn %}<p><span class="badge bad">Spoilage risk</span> {{ w }}</p>{% endfor %}
+<p>Last reading: {% if x.last %}<b>{{ x.last.temp_c }} C</b> at {{ x.last.read_at.strftime('%d %b %H:%M') }} UTC (limit {{ x.t.max_temp_c }} C){% else %}none yet{% endif %}</p>
+<form method="post" class="inline">{{ csrf() }}<input type="hidden" name="tank_id" value="{{ x.t.id }}"><div><label>Temperature (C)</label><input name="temp" type="number" step="0.1" min="-30" max="60"></div><button class="btn small" name="action" value="reading">Save reading</button></form>
+<form method="post" class="inline">{{ csrf() }}<input type="hidden" name="tank_id" value="{{ x.t.id }}"><div><label>Batch code</label><input name="batch_code" maxlength="40"></div><div><label>Litres</label><input name="litres" type="number" step="0.1" min="0.1"></div><button class="btn small alt" name="action" value="fill">Store batch</button></form>
+{% for f in x.fills %}<p>Batch {{ f.batch_code }}: {{ f.litres }} L since {{ f.filled_at.strftime('%d %b %H:%M') }} UTC <form method="post" style="display:inline">{{ csrf() }}<input type="hidden" name="tank_id" value="{{ x.t.id }}"><input type="hidden" name="fill_id" value="{{ f.id }}"><button class="btn small alt" name="action" value="empty">Mark emptied</button></form></p>{% endfor %}</div>
+{% else %}<div class="card">{{ empty('No tanks yet. Add one under Cold storage > Chilling tanks.') }}</div>{% endfor %}<p><a class="btn alt" href="{{ url_for('r_tanks.index') }}">Manage tanks</a></p>{% endblock %}

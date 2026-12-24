@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block title %}{{ res.title }}{% endblock %}
+{% block content %}
+<div class="inline" style="justify-content:space-between;align-items:center"><div><h1>{{ res.title }}</h1></div>
+{% if can_write %}<a class="btn" style="flex:0 0 auto" href="{{ url_for('r_'+res.name+'.new') }}">+ {{ t('Add') }}</a>{% endif %}</div>
+{% if res.search or res.filters %}<form class="card inline" method="get">
+{% if res.search %}<div><label>{{ t('Search') }}</label><input name="q" value="{{ term }}" placeholder="Type to search"></div>{% endif %}
+{% for fl in res.filters %}{% set f = res.fields|selectattr('name','equalto',fl)|first %}<div><label>{{ f.label }}</label><select name="{{ fl }}"><option value="">All</option>
+{% for v,l in f.options() %}<option value="{{ v }}" {{ 'selected' if request.args.get(fl)==v|string }}>{{ l }}</option>{% endfor %}</select></div>{% endfor %}
+<button class="btn alt" type="submit">{{ t('Search') }}</button></form>{% endif %}
+<div class="card tablewrap">{% if pg.items %}
+<table class="stack"><thead><tr>{% for c in res.columns %}<th>{{ (c[1] if c is not string else res.fields|selectattr('name','equalto',c)|map(attribute='label')|first or c.replace('_',' ').title()) }}</th>{% endfor %}{% if can_write %}<th></th>{% endif %}</tr></thead>
+<tbody>{% for row in pg.items %}<tr>{% for c in res.columns %}<td data-label="{{ c[1] if c is not string else c.replace('_',' ').title() }}">{{ res.display(row, c) }}</td>{% endfor %}
+{% if can_write %}<td style="white-space:nowrap"><a class="btn small alt" href="{{ url_for('r_'+res.name+'.edit', rid=row.id) }}">{{ t('Edit') }}</a>
+<form method="post" action="{{ url_for('r_'+res.name+'.delete', rid=row.id) }}" style="display:inline">{{ csrf() }}<button class="btn small danger" data-confirm="Delete this record?" type="submit">{{ t('Delete') }}</button></form></td>{% endif %}</tr>{% endfor %}</tbody></table>
+<p class="muted">Page {{ pg.page }} of {{ pg.pages or 1 }} &middot; {{ pg.total }} records
+{% if pg.has_prev %}<a href="{{ url_for(request.endpoint, page=pg.prev_num, q=term) }}">&laquo; Previous</a>{% endif %}
+{% if pg.has_next %}<a href="{{ url_for(request.endpoint, page=pg.next_num, q=term) }}">Next &raquo;</a>{% endif %}</p>
+{% else %}{{ empty('Nothing here yet.' ~ (' Use the Add button to create the first record.' if can_write else '')) }}{% endif %}</div>
+{% if res.name == 'centres' %}{% set pts = pg.items|selectattr('latitude')|list %}{% if pts %}
+<div class="card"><h2>Map</h2><div id="map" style="height:300px"></div></div>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>var m=L.map('map');L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap contributors'}).addTo(m);var b=[];
+{% for p in pts %}b.push([{{ p.latitude|float }},{{ p.longitude|float }}]);L.marker(b[b.length-1]).addTo(m).bindPopup({{ p.name|tojson }});{% endfor %}m.fitBounds(b,{maxZoom:13,padding:[30,30]});</script>{% endif %}{% endif %}
+{% endblock %}

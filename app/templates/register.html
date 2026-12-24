@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Register{% endblock %}
+{% block content %}<div class="center-box"><h1>Create your dairy account</h1><p class="muted">You become the Owner and can add everyone else.</p>
+<form class="card" method="post">{{ csrf() }}
+<label>Your name</label><input name="name" required maxlength="120" value="{{ form.get('name','') }}">
+<label>Dairy / farm name</label><input name="org" required maxlength="120" value="{{ form.get('org','') }}">
+<label>{{ t('Email') }}</label><input name="email" type="email" required value="{{ form.get('email','') }}">
+<label>{{ t('Phone') }}</label><input name="phone" maxlength="20" value="{{ form.get('phone','') }}">
+<label>{{ t('Password') }}</label><input name="password" type="password" required minlength="8" autocomplete="new-password"><div class="help">At least 8 characters with letters and numbers.</div>
+<p><button class="btn" type="submit">{{ t('Register') }}</button> <a href="{{ url_for('auth.login') }}">{{ t('Log in') }}</a></p></form></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block title %}Log in{% endblock %}
+{% block content %}<div class="center-box"><h1>&#129371; MilkMate Hub</h1><p class="muted">Dairy business &amp; farm management</p>
+<form class="card" method="post">{{ csrf() }}
+<label for="email">{{ t('Email') }}</label><input id="email" name="email" type="email" required autocomplete="username">
+<label for="password">{{ t('Password') }}</label><input id="password" name="password" type="password" required autocomplete="current-password">
+<p><button class="btn" type="submit">{{ t('Log in') }}</button></p>
+<p><a href="{{ url_for('auth.forgot') }}">{{ t('Forgot password?') }}</a> &middot; <a href="{{ url_for('auth.register') }}">Create a dairy account</a></p></form>
+<p class="help">Farmers, customers, staff, suppliers and vets get their login from the dairy owner.</p></div>{% endblock %}

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% from "macros.html" import empty %}{% block content %}<h1>Veterinary dashboard</h1>
+<div class="grid-2"><div class="card"><h2>My appointments</h2>{% if appts %}<table><tbody>{% for a in appts %}<tr><td>{{ a.day }}</td><td>{{ animals.get(a.animal_id,'-') }}</td><td>{{ a.reason or '' }}</td></tr>{% endfor %}</tbody></table>{% else %}{{ empty('No booked appointments.') }}{% endif %}</div>
+<div class="card"><h2>Vaccinations pending</h2>{% if due %}<table><tbody>{% for v in due %}<tr><td>{{ v.due_date }}</td><td>{{ animals.get(v.animal_id,'-') }}</td><td>{{ v.vaccine }}</td></tr>{% endfor %}</tbody></table>{% else %}{{ empty('Nothing pending.') }}{% endif %}</div></div>{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "macros.html" import money %}{% block title %}{{ t('Dashboard') }}{% endblock %}
+{% block content %}<h1>{{ t('Welcome') }}, {{ current_user.name }}</h1><p class="muted">All figures are calculated live from your records.</p>
+<div class="grid">
+<div class="card stat"><div class="l">{{ t('Total milk today') }}</div><div class="n">{{ n.milk_today }} L</div><div class="s">{{ t('Morning') }} {{ n.morning }} L &middot; {{ t('Evening') }} {{ n.evening }} L</div></div>
+<div class="card stat"><div class="l">{{ t('Active farmers') }}</div><div class="n">{{ n.farmers }}</div></div>
+<div class="card stat"><div class="l">{{ t('Customers') }}</div><div class="n">{{ n.customers }}</div></div>
+<div class="card stat"><div class="l">{{ t('Total cattle') }}</div><div class="n">{{ n.cattle }}</div></div>
+{% if current_user.role == 'owner' %}
+<div class="card stat"><div class="l">Revenue this month</div><div class="n">{{ money(n.revenue_month) }}</div><div class="s">Delivered milk, at recorded rates</div></div>
+<div class="card stat"><div class="l">Expenses this month</div><div class="n">{{ money(n.expenses_month) }}</div></div>
+<div class="card stat"><div class="l">{{ t('Monthly profit (estimate)') }}</div><div class="n">{{ money(n.profit_month) }}</div><div class="s">Revenue - milk bought from farmers - expenses. Excludes salaries and marketplace; see Profit &amp; loss.</div></div>
+<div class="card stat"><div class="l">{{ t('Pending payments') }}</div><div class="n">{{ money(n.pending_customers) }}</div><div class="s">Owed by customers &middot; you owe farmers {{ money(n.pending_farmers) }}</div></div>
+{% endif %}</div>
+<div class="grid-2">
+<div class="card"><h2>Milk: collected vs delivered (last 30 days)</h2><div class="chart-box"><canvas id="c1"></canvas></div></div>
+<div class="card"><h2>{{ t('Low stock') }} &amp; reminders</h2>
+{% if n.low_feed %}{% for f in n.low_feed %}<p><span class="badge warn">Low feed</span> {{ f.name }}: {{ f.stock }} {{ f.unit }} left</p>{% endfor %}{% endif %}
+{% if n.vacc_due %}{% for v in n.vacc_due %}<p><span class="badge {{ 'bad' if v.due_date < today else 'warn' }}">Vaccination</span> {{ n.animals.get(v.animal_id,'?') }} - {{ v.vaccine }} due {{ v.due_date }}</p>{% endfor %}{% endif %}
+{% if not n.low_feed and not n.vacc_due %}<p class="empty">No alerts. Feed stock and vaccinations are on track.</p>{% endif %}</div></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script>mmChart('c1','{{ url_for("core.dashboard_data") }}',function(d){ if(!d.collected.some(Boolean)&&!d.delivered.some(Boolean)) return null;
+return {type:'line',data:{labels:d.labels.map(function(x){return x.slice(5)}),datasets:[{label:'Collected (L)',data:d.collected,borderColor:'#2f9e69',tension:.25},{label:'Delivered (L)',data:d.delivered,borderColor:'#3b6fd4',tension:.25}]},options:{maintainAspectRatio:false}};});</script>{% endblock %}

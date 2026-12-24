@@ -1,0 +1,34 @@
+# Render Blueprint. Render has no MySQL: create one with a provider (Aiven, TiDB Cloud, Railway ...)
+# and enter DB_URL in the dashboard. Secrets are NOT stored in this file.
+services:
+  - type: web
+    name: milkmate-platform
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: flask db upgrade
+    startCommand: gunicorn "app:create_app()" --workers 2 --timeout 60 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: FLASK_APP
+        value: app:create_app
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_API_URL
+        sync: false
+      - key: AI_MODEL
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false

@@ -1,0 +1,4 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro money(v) %}Rs {{ '{:,.2f}'.format(v or 0) }}{% endmacro %}
+{% macro empty(msg) %}<div class="empty">{{ msg }}</div>{% endmacro %}
+{% macro opts(items, selected=None) %}{% for v, l in items %}<option value="{{ v }}" {{ 'selected' if selected|string == v|string }}>{{ l }}</option>{% endfor %}{% endmacro %}

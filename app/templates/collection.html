@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block content %}<h1>{{ t('Milk collection') }}</h1>
+<form class="card inline" method="get"><div><label>Date</label><input type="date" name="day" value="{{ day }}" max="{{ today }}"></div><button class="btn alt">Show</button></form>
+<form class="card" method="post">{{ csrf() }}<h2>Record collection</h2><div class="form-grid">
+<div><label>Farmer</label><select name="farmer_id" required><option value="">- choose -</option>{% for f in farmers %}<option value="{{ f.id }}">{{ f.name }}{% if f.village %} ({{ f.village }}){% endif %}</option>{% endfor %}</select></div>
+<div><label>Date</label><input type="date" name="day" value="{{ day }}" max="{{ today }}" required></div>
+<div><label>Shift</label><select name="shift"><option value="morning">{{ t('Morning') }}</option><option value="evening">{{ t('Evening') }}</option></select></div>
+<div><label>Milk</label><select name="milk_type"><option value="cow">Cow</option><option value="buffalo">Buffalo</option></select></div>
+<div><label>Litres</label><input name="quantity" type="number" step="0.1" min="0.1" max="1000" required></div>
+<div><label>FAT %</label><input name="fat" type="number" step="0.1" min="0" max="20"></div><div><label>SNF %</label><input name="snf" type="number" step="0.1" min="0" max="20"></div></div>
+<p class="help">Rate and amount are worked out automatically from your pricing rules and frozen on saving.</p><p><button class="btn" type="submit">{{ t('Save') }}</button></p></form>
+<div class="grid"><div class="card stat"><div class="l">{{ t('Morning') }}</div><div class="n">{{ totals.morning }} L</div></div><div class="card stat"><div class="l">{{ t('Evening') }}</div><div class="n">{{ totals.evening }} L</div></div>
+<div class="card stat"><div class="l">Amount payable</div><div class="n">Rs {{ '{:,.2f}'.format(totals.amount) }}</div></div><div class="card stat"><div class="l">Rejected</div><div class="n">{{ totals.rejected }}</div></div></div>
+<div class="card tablewrap">{% if rows %}<table class="stack"><thead><tr><th>Farmer</th><th>Shift</th><th>Milk</th><th class="num">Litres</th><th class="num">FAT</th><th class="num">SNF</th><th class="num">Rate</th><th class="num">Amount</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td data-label="Farmer">{{ names.get(r.farmer_id) }}</td><td data-label="Shift">{{ r.shift.title() }}</td><td data-label="Milk">{{ r.milk_type.title() }}</td><td class="num" data-label="Litres">{{ r.quantity }}</td><td class="num" data-label="FAT">{{ r.fat or '-' }}</td><td class="num" data-label="SNF">{{ r.snf or '-' }}</td>
+<td class="num" data-label="Rate">{{ r.rate }}</td><td class="num" data-label="Amount">{% if r.rejected %}<span class="badge bad" title="{{ r.reject_reason }}">Rejected</span>{% else %}{{ r.amount }}{% endif %}</td>
+<td><form method="post" action="{{ url_for('milk.collection_delete', cid=r.id) }}">{{ csrf() }}<button class="btn small danger" data-confirm="Remove this entry?">{{ t('Delete') }}</button></form></td></tr>{% endfor %}</tbody></table>
+{% else %}{{ empty('No milk recorded for this date.') }}{% endif %}</div>{% endblock %}

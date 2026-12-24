@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block content %}<h1>Profit &amp; loss</h1>
+<form class="card inline no-print" method="get"><div><label>Month</label><input type="month" name="month" value="{{ month }}"></div><button class="btn alt">Show</button></form>
+<div class="notice">Profit is an <b>estimate</b> computed from what has been recorded. Revenue is not profit. Veterinary costs appear only if entered as expenses; health-record costs are not added automatically, to avoid double counting.</div>
+<div class="card"><table><tbody>
+<tr><td>Milk sales (delivered)</td><td class="num">{{ '{:,.2f}'.format(m.sales) }}</td></tr><tr><td>Marketplace sales by the owner (delivered)</td><td class="num">{{ '{:,.2f}'.format(m.market) }}</td></tr>
+<tr><th>Income</th><th class="num">{{ '{:,.2f}'.format(m.income) }}</th></tr>
+<tr><td>Milk bought from farmers</td><td class="num">-{{ '{:,.2f}'.format(m.milk_cost) }}</td></tr>
+{% for k,v in m.cats.items() %}<tr><td>Expense: {{ k.title() }}</td><td class="num">-{{ '{:,.2f}'.format(v) }}</td></tr>{% endfor %}
+<tr><td>Salaries paid</td><td class="num">-{{ '{:,.2f}'.format(m.salary) }}</td></tr><tr><th>Total costs</th><th class="num">-{{ '{:,.2f}'.format(m.cost) }}</th></tr>
+<tr><th>Profit / (loss) - estimate</th><th class="num">{{ '{:,.2f}'.format(m.profit) }}</th></tr></tbody></table></div>
+<p class="no-print"><a class="btn alt" href="{{ url_for('reports.download', kind='profit_loss', fmt='xlsx', month=month) }}">Excel</a> <a class="btn alt" href="{{ url_for('reports.download', kind='profit_loss', fmt='pdf', month=month) }}">PDF</a></p>{% endblock %}

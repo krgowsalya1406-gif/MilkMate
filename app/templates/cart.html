@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block content %}<h1>Cart</h1>
+<div class="card tablewrap">{% if items %}<table><thead><tr><th>Item</th><th class="num">Price</th><th class="num">Qty</th><th class="num">Subtotal</th><th></th></tr></thead><tbody>
+{% for ci, l in items %}<tr><td>{{ l.title }}</td><td class="num">{{ l.price }}</td><td class="num">{{ ci.quantity }}</td><td class="num">{{ '{:,.2f}'.format(ci.quantity*l.price) }}</td><td><form method="post">{{ csrf() }}<input type="hidden" name="action" value="remove"><input type="hidden" name="listing_id" value="{{ l.id }}"><button class="btn small danger">Remove</button></form></td></tr>{% endfor %}</tbody></table>
+<p><b>Total: Rs {{ '{:,.2f}'.format(total) }}</b></p><form method="post" action="{{ url_for('market.checkout') }}" class="inline">{{ csrf() }}<div><label>Delivery address</label><input name="address" required maxlength="255"></div><button class="btn">Place order</button></form>
+<p class="help">Payment is arranged directly with the seller (cash/UPI). No online payment is processed here.</p>{% else %}{{ empty('Your cart is empty.') }}{% endif %}</div>{% endblock %}

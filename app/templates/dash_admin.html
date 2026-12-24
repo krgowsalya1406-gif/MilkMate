@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block content %}<h1>Platform overview</h1><div class="grid"><div class="card stat"><div class="l">Dairies</div><div class="n">{{ orgs }}</div></div>
+<div class="card stat"><div class="l">Users</div><div class="n">{{ users }}</div></div></div>
+<div class="card"><h2>Users by role</h2><table><tbody>{% for r,c in rows %}<tr><td>{{ r.replace('_',' ').title() }}</td><td>{{ c }}</td></tr>{% endfor %}</tbody></table>
+<p class="help">Super admins see platform counts only, never a dairy's private records.</p></div>{% endblock %}

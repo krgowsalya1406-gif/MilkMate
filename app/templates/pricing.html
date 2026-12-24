@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "macros.html" import csrf %}{% block content %}<h1>Pricing rules</h1>
+<div class="notice">Farmer rate per litre = base rate + (FAT - base FAT) x FAT step + (SNF - base SNF) x SNF step, never below the minimum rate. Milk below the minimum FAT or SNF is rejected (paid Rs 0). Changes affect new entries only.</div>
+<div class="grid-2">{% for mt in ['cow','buffalo'] %}{% set r = rules.get(mt) %}
+<form class="card" method="post">{{ csrf() }}<input type="hidden" name="milk_type" value="{{ mt }}"><h2>{{ mt.title() }} milk</h2><div class="form-grid">
+{% for k,l in [('base_rate','Base rate (Rs/L)'),('base_fat','Base FAT %'),('fat_step','Rs per L for each +1.0 FAT'),('base_snf','Base SNF %'),('snf_step','Rs per L for each +1.0 SNF'),('min_rate','Minimum rate (Rs/L)'),('min_fat','Reject below FAT %'),('min_snf','Reject below SNF %')] %}
+<div><label>{{ l }}</label><input name="{{ k }}" type="number" step="any" required value="{{ r[k] if r else '' }}"></div>{% endfor %}</div>
+<p><button class="btn" type="submit">{{ t('Save') }}</button></p></form>{% endfor %}</div>{% endblock %}

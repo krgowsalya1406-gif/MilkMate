@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "macros.html" import csrf, empty %}{% block content %}<h1>Farmer payments</h1>
+<form class="card" method="post">{{ csrf() }}<h2>Record payment</h2><div class="inline"><div><label>Farmer</label><select name="farmer_id" required><option value="">- choose -</option>{% for f,e,p in rows %}<option value="{{ f.id }}">{{ f.name }} (due {{ '{:,.2f}'.format(e-p) }})</option>{% endfor %}</select></div>
+<div><label>Amount (Rs)</label><input name="amount" type="number" step="0.01" min="0.01" required></div>
+<div><label>Method</label><select name="method"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></div>
+<div><label>Type</label><select name="kind"><option value="payout">Payout of earnings</option><option value="advance">Advance</option></select></div>
+<div><label>Note</label><input name="note" maxlength="255"></div><button class="btn" type="submit">Record</button></div></form>
+<div class="card tablewrap">{% if rows %}<table class="stack"><thead><tr><th>Farmer</th><th class="num">Earned (all time)</th><th class="num">Paid</th><th class="num">Balance</th><th></th></tr></thead><tbody>
+{% for f,e,p in rows %}<tr><td data-label="Farmer">{{ f.name }}</td><td class="num" data-label="Earned">{{ '{:,.2f}'.format(e) }}</td><td class="num" data-label="Paid">{{ '{:,.2f}'.format(p) }}</td>
+<td class="num" data-label="Balance">{% if e-p < 0 %}<span class="badge warn">advance {{ '{:,.2f}'.format(p-e) }}</span>{% else %}{{ '{:,.2f}'.format(e-p) }}{% endif %}</td><td><a href="{{ url_for('milk.statement', fid=f.id) }}">Statement</a></td></tr>{% endfor %}</tbody></table>{% else %}{{ empty('Add farmers first.') }}{% endif %}</div>
+<div class="card tablewrap"><h2>Recent payments</h2>{% if pays %}<table><tbody>{% for p in pays %}<tr><td>{{ p.day }}</td><td>{{ names.get(p.farmer_id) }}</td><td>{{ p.kind.title() }}</td><td>{{ p.method.upper() }}</td><td class="num">{{ p.amount }}</td></tr>{% endfor %}</tbody></table>{% else %}{{ empty('No payments yet.') }}{% endif %}</div>{% endblock %}
